@@ -59,7 +59,7 @@ body.garage-mode #overlay{justify-content:center;background:transparent;padding:
 .viewerHint,.viewerControls{position:absolute;z-index:1}.viewerHint{top:12px;left:14px;font-size:11px;font-weight:700;letter-spacing:.6px;color:#d1e3e7;pointer-events:none}
 .viewerControls{right:10px;bottom:10px;display:flex;gap:5px}.viewerControls button{padding:5px 9px;font-size:12px;background:#172d37d9;border-radius:8px}
 .showcaseCaption{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 12px}.showcaseCaption strong{font-size:clamp(22px,4vw,34px);letter-spacing:-1px}.showcaseCaption span{color:#baf36d;font-size:13px;font-weight:700}
-.carChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.carChoice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;text-align:left;background:#203740;border:1px solid #ffffff35;border-radius:12px}
+.carChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.carChoice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;text-align:left;background:#203740;border:1px solid #ffffff35;border-radius:12px}
 .carChoice[aria-pressed="true"]{border-color:#baf36d;background:#30463a;box-shadow:0 0 0 1px #baf36d55}.carChoice strong,.carChoice span{display:block}.carChoice strong{font-size:16px}.carChoice span{font-size:12px;color:#c5d8dc;font-weight:500}.carChoice .chosen{font-size:10px;color:#baf36d;font-weight:800;letter-spacing:1px;min-height:13px}
 .photoAttribution{font-size:11px;line-height:1.45;color:#b8cbd0;margin:10px 0 0}.photoAttribution a{text-decoration:underline}
 @media(max-width:480px){.carChoices{gap:6px}.carChoice{padding:9px}.showcaseCaption{align-items:center}}
@@ -89,7 +89,7 @@ body.garage-mode #overlay{justify-content:center;background:transparent;padding:
 <div class="settingRow"><label for="cameraDistance">Kamera mesafesi</label><select id="cameraDistance"><option value="near">Yakın</option><option value="normal">Normal</option><option value="far">Uzak</option></select></div>
 <div class="settingRow"><label for="assist">Virajda hız desteği</label><input id="assist" type="checkbox" checked></div>
 <details class="sourceList"><summary>Harita ve fotoğraf kaynakları</summary><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap · ODbL</a><br><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Yükseklik verisi kaynakları</a><br><a href="https://s2maps.eu/" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · işlenmiş<br><a href="https://commons.wikimedia.org/wiki/File:Haruna00.JPG" target="_blank" rel="noopener">Fotoğraf · Mass Ave 975</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> · kırpılmış</details>
-<p class="controls">W gaz · A sola · D sağa · S fren · W + Shift turbo · R aracı toparla · P duraklat. Audi A4 normalde 170, turbo ile 200 km/sa hıza çıkar. Turbo tam doluyken 3 saniye sürer. Her %10 için 1 saniyede dolar. Hız desteği virajlarda yavaşlatır.</p>
+<p class="controls">W gaz · A sola · D sağa · S fren · W + Shift turbo · R aracı toparla · P duraklat. Her arabanın normal ve turbo hız sınırı Arabalar ekranında yazar. Turbo tam doluyken 3 saniye sürer. Her %10 için 1 saniyede dolar. Hız desteği virajlarda yavaşlatır.</p>
 <button class="backBtn" data-back>Geri dön</button>
 </section>
 <section id="carsPanel" class="menuCard" hidden><header class="garageHeader"><small>HARUNA TŌGE</small><h2>Arabalar</h2></header>
@@ -162,7 +162,8 @@ if(t>0.)panels+=softbox(p.zy,vec2(0.,2.),vec2(3.3,.60))*.85;}
 studio+=vec3(.80,.88,.96)*min(panels,1.);env=studio;}
 float glass=1.-smoothstep(.025,.065,length(vColor-vec3(.149,.243,.298)));
 float chroma=max(max(vColor.r,vColor.g),vColor.b)-min(vColor.r,min(vColor.g,vColor.b));
-float paint=uDetail>6.5?1.-smoothstep(.025,.08,length(vColor-vec3(.886,.910,.925))):smoothstep(.16,.32,chroma)*(1.-glass);
+float pd=min(min(length(vColor-vec3(.886,.910,.925)),length(vColor-vec3(.400,.431,.451))),min(length(vColor-vec3(.957,.761,.051)),min(length(vColor-vec3(.114,.286,.745)),length(vColor-vec3(.165,.173,.200)))));
+float paint=uDetail>6.5?1.-smoothstep(.025,.08,pd):smoothstep(.16,.32,chroma)*(1.-glass);
 float spec=pow(max(dot(n,h),0.),75.)*.32+pow(max(dot(n,h),0.),260.)*.28;
 float clearcoat=pow(max(dot(r,l),0.),420.)*.34;
 vec3 col=vColor*(vec3(.40,.45,.49)+sun*shade*vec3(.47,.42,.35));
@@ -510,8 +511,8 @@ for(let q of detailVegetation)if(close(q,65)){depthMesh(q.wood,identity);
 if(canopyReady){gl.bindTexture(gl.TEXTURE_2D,canopyTexture);depthMesh(q.canopy,identity,2);gl.bindTexture(gl.TEXTURE_2D,foliageTexture)}}
 for(let b of bots)depthMesh(cars[b.id],carModel(frame(b.s),b.lat,b.angle));
 let player=carModel(frame(s),lat,theta);
-if(selectedCar==='a4'){depthMesh(audiA4.body,player);
-for(let x of [-.88,.88])for(let z of [-1.42,1.42])depthMesh(audiA4.wheel,matMul(player,wheelMatrix(x,z,z<0?-steer*.15:0,-wheelSpin)))}
+let cset=carSet();if(cset){depthMesh(cset.body,player);
+for(let x of [-cset.wx,cset.wx])for(let z of [-cset.wz,cset.wz])depthMesh(cset.wheel,matMul(player,wheelMatrix(x,z,z<0?-steer*.15:0,-wheelSpin,cset.wk)))}
 else depthMesh(cars[0],player);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DITHER);gl.clearColor(0,0,0,1);
 return {vp:lm.vp,tex:t.tex,step:1/size}}
@@ -841,50 +842,55 @@ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j
 let u=x/nu,v=y/nv;vertex(p(u,v),normal(u,v),col)}}
 function panel(a,b,c,d,col,bow){patch((u,v)=>add(add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v)),mul(bow,Math.sin(u*Math.PI)*Math.sin(v*Math.PI))),10,5,col)}
 // Continuous exterior panels, with openings around the wheels.
-let sections=[[-2.39,.70,.59,.68],[-2.28,.79,.66,.74],[-2.06,.87,.73,.80],[-1.72,.92,.79,.85],[-1.42,.93,.82,.87],[-1.05,.91,.83,.88],[-.55,.91,.83,.88],[0,.92,.83,.88],[.70,.92,.84,.89],[1.42,.93,.83,.88],[1.78,.91,.80,.85],[2.10,.88,.76,.81],[2.29,.80,.70,.76],[2.37,.72,.64,.71]];
+let sections=[[-2.39,.70,.59,.68],[-2.28,.79,.66,.74],[-2.06,.87,.73,.80],[-1.72,.92,.80,.86],[-1.42,.93,.87,.93],[-1.05,.91,.90,.95],[-.55,.91,.90,.95],[0,.92,.90,.95],[.70,.92,.91,.96],[1.42,.93,.90,.95],[1.78,.91,.85,.90],[2.10,.88,.78,.83],[2.29,.80,.70,.76],[2.37,.72,.64,.71]];
 function section(z){let i=0;while(i<sections.length-2&&z>sections[i+1][0])i++;
 let a=sections[i],b=sections[i+1],l=sections[Math.max(0,i-1)],r=sections[Math.min(sections.length-1,i+2)],d=b[0]-a[0],t=clamp((z-a[0])/d,0,1),t2=t*t,t3=t2*t;
 return [1,2,3].map(k=>(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*d*(b[k]-l[k])/(b[0]-l[0])+(-2*t3+3*t2)*b[k]+(t3-t2)*d*(r[k]-a[k])/(r[0]-a[0]))}
 function lower(z){let y=.27;for(let center of [-1.42,1.42]){let d=Math.abs(z-center),rad=.414;
 if(d<rad)y=Math.max(y,mix(.27,.36+Math.sqrt(rad*rad-d*d),smooth(0,.045,rad-d)))}return y}
+function prof(z){let [w,sh]=section(z),lo=lower(z),mid=mix(lo,sh,.48),cr=mix(mid,sh,.72);return {w,sh,lo,mid,cr,f0:1-.015*clamp((.5-lo)/.23,0,1)}}
+function sideX(z,y){let p=prof(z),f;if(y<=p.mid)f=mix(p.f0,1.028,clamp((y-p.lo)/(p.mid-p.lo),0,1));else if(y<=p.cr)f=mix(1.028,1.030,(y-p.mid)/(p.cr-p.mid));else f=mix(1.030,.972,clamp((y-p.cr)/(p.sh-p.cr),0,1));return p.w*f}
 function hoodRise(z){return Math.sin(Math.PI*clamp((z+2.35)/1.05,0,1))**1.4}
 function upperY(z,q){let [,sh,top]=section(z),h=hoodRise(z);q=clamp(q,0,1);
 if(q<.68)return mix(top+.034+h*.009,top+.021+h*.028,q/.68);
 if(q<.95)return mix(top+.021+h*.028,top-.012,(q-.68)/.27);
 return mix(top-.012,sh,(q-.95)/.05)}
-let rings=[],steps=112;for(let i=0;i<=steps;i++){let z=mix(-2.39,2.37,i/steps),[w,sh,top]=section(z),lo=lower(z),mid=mix(lo,sh,.48);
-rings.push([[-w,lo,z],[-w*1.005,mid,z],[-w,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w,sh,z],[w*1.005,mid,z],[w,lo,z]])}
-let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,10)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
-for(let i=0;i<steps;i++)for(let j=0;j<10;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]])vertex(rings[a][b],normals[a][b],paint);
-for(let i of [0,steps]){let ring=rings[i],center=[0,.46,ring[0][2]];for(let j=0;j<10;j++)m.tri(center,ring[j],ring[j+1],paint)}
+let rings=[],steps=112;for(let i=0;i<=steps;i++){let z=mix(-2.39,2.37,i/steps),[w,sh,top]=section(z),lo=lower(z),mid=mix(lo,sh,.48),cr=mix(mid,sh,.72);
+let f0=1-.015*clamp((.5-lo)/.23,0,1);
+rings.push([[-w*f0,lo,z],[-w*1.028,mid,z],[-w*1.030,cr,z],[-w*.972,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w*.972,sh,z],[w*1.030,cr,z],[w*1.028,mid,z],[w*f0,lo,z]])}
+let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,12)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
+let lift=[0,0,0,0,0,0,0,0,0,0,0,0];
+for(let i=0;i<steps;i++)for(let j=0;j<12;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]]){let n=normals[a][b];vertex(rings[a][b],lift[b]?norm([n[0],n[1]+lift[b],n[2]]):n,paint)}
+for(let i of [0,steps]){let ring=rings[i],center=[0,.46,ring[0][2]];for(let j=0;j<12;j++)m.tri(center,ring[j],ring[j+1],paint)}
 m.box(0,.24,0,1.43,.13,4.12,dark);
 let roof=(u,v)=>{let x=(u*2-1)*mix(.65,.64,v),z=mix(-.53,.68,v);return [x,1.435+.035*Math.sin(v*Math.PI)-.048*(2*u-1)**2,z]};
 patch(roof,12,12,paint);
-let wind=(u,v)=>{let a=2*u-1,w=mix(.79,.65,v);return [a*w,mix(.88,1.435-.048*a*a,v)+.025*(1-a*a)*Math.sin(v*Math.PI),mix(-1.29,-.53,v)-.035*(1-a*a)*Math.sin(v*Math.PI)]};
-let rear=(u,v)=>{let a=2*u-1,w=mix(.77,.64,v);return [a*w,mix(.91,1.435-.048*a*a,v)+.025*(1-a*a)*Math.sin(v*Math.PI),mix(1.49,.68,v)+.040*(1-a*a)*Math.sin(v*Math.PI)]};
+let wind=(u,v)=>{let a=2*u-1,w=mix(.79,.65,v);return [a*w,mix(.95,1.435-.048*a*a,v)+.025*(1-a*a)*Math.sin(v*Math.PI),mix(-1.29,-.53,v)-.035*(1-a*a)*Math.sin(v*Math.PI)]};
+let rear=(u,v)=>{let a=2*u-1,w=mix(.77,.64,v);return [a*w,mix(.98,1.435-.048*a*a,v)+.025*(1-a*a)*Math.sin(v*Math.PI),mix(1.49,.68,v)+.040*(1-a*a)*Math.sin(v*Math.PI)]};
 patch(wind,14,7,glass);patch(rear,14,7,glass);
 for(let side of [-1,1]){let x=t=>side*t;
-let a=[x(.79),.89,-1.25],b=[x(.80),.90,1.33],c=[x(.64),1.387,.68],d=[x(.65),1.387,-.53];
+let a=[x(.79),.96,-1.25],b=[x(.80),.97,1.33],c=[x(.64),1.387,.68],d=[x(.65),1.387,-.53];
 panel(a,b,c,d,glass,[x(.012),.008,0]);line([a,d,c,b],.012,chrome);beam(a,b,.013,chrome);
-beam([x(.80),.90,.09],[x(.647),1.39,.09],.034,dark);
-panel([x(.79),.89,-1.29],[x(.79),.89,-1.18],[x(.65),1.387,-.46],[x(.65),1.387,-.53],paint,[x(.009),.008,0]);
+beam([x(.80),.97,.09],[x(.647),1.39,.09],.034,dark);
+panel([x(.79),.96,-1.29],[x(.79),.96,-1.18],[x(.65),1.387,-.46],[x(.65),1.387,-.53],paint,[x(.009),.008,0]);
 patch((u,v)=>{let z=mix(-.53,.68,u),xx=x(mix(.65,.64,u));return [xx,1.387+v*.035*Math.sin(u*Math.PI),z]},12,2,paint);
-panel([x(.80),.90,1.26],[x(.77),.91,1.49],[x(.64),1.387,.68],[x(.64),1.41,.59],paint,[x(.008),0,0]);
-beam([x(.77),.91,1.49],[x(.64),1.387,.68],.023,paint);
+panel([x(.80),.97,1.26],[x(.77),.98,1.49],[x(.64),1.387,.68],[x(.64),1.41,.59],paint,[x(.008),0,0]);
+beam([x(.77),.98,1.49],[x(.64),1.387,.68],.023,paint);
 // Mirrors, handles and door seams follow the curved side panels.
-beam([x(.80),.87,-.99],[x(.94),.92,-.95],.027,dark);
+beam([x(.80),.94,-.99],[x(.92),.99,-.95],.027,dark);
 let mirror=(u,v)=>{let t=u*TAU,r=Math.sin(v*Math.PI/2)**.68*(1-.10*v);
-return [x(.95+.042*v)+Math.cos(t)*.132*r,.943+Math.sin(t)*.058*r+.008*v,mix(-1.09,-.80,v)]};
+return [x(.93+.042*v)+Math.cos(t)*.132*r,1.013+Math.sin(t)*.058*r+.008*v,mix(-1.09,-.80,v)]};
 patch(mirror,24,10,paint);
 let mirrorBack=Array.from({length:25},(_,i)=>mirror(i/24,1));
 face(mirrorBack.slice(0,-1),'#536b76');line(mirrorBack,.005,dark);
 line(Array.from({length:12},(_,i)=>{let p=mirror(side>0?.985:.515,mix(.34,.93,i/11));p[0]+=side*.003;return p}),.004,'#c0d3da');
-function sp(z,y,off=.008){let [w,sh]=section(z),t=clamp((y-.27)/(sh-.27),0,1);return [x(w*(1+.005*Math.sin(t*Math.PI))+off),y,z]}
-for(let z of [-.23,.91]){beam(sp(z-.10,.77),sp(z+.10,.77),.018,chrome);beam(sp(z-.08,.755),sp(z+.07,.755),.009,dark)}
-for(let z of [-1.08,.10,1.28])line([sp(z,.81),sp(z+.025,.65),sp(z+.07,.42),sp(z+.10,.36)],.006,'#78888f');
+function sp(z,y,off=.008){return [x(sideX(z,y)+off),y,z]}
+for(let z of [-.23,.91]){beam(sp(z-.10,.85),sp(z+.10,.85),.018,chrome);beam(sp(z-.08,.835),sp(z+.07,.835),.009,dark)}
+for(let z of [-1.08,.10,1.28])line([sp(z,.89),sp(z+.025,.65),sp(z+.07,.42),sp(z+.10,.36)],.006,'#78888f');
 line([sp(-1.0,.36),sp(-.55,.35),sp(.10,.35),sp(.75,.35),sp(1.18,.36)],.008,'#82939a');
+line(Array.from({length:40},(_,i)=>{let z=mix(-1.95,1.95,i/39);return sp(z,prof(z).cr+.004,.004)}),.0045,'#f4f8fa');
 for(let z of [-1.42,1.42])for(let i=0;i<22;i++){let t=i*Math.PI/22,q=(i+1)*Math.PI/22;
-let p=(a,r)=>{let zz=z+Math.cos(a)*r,yy=.36+Math.sin(a)*r;return [x(section(zz)[0]+.007),yy,zz]};
+let p=(a,r)=>{let zz=z+Math.cos(a)*r,yy=.36+Math.sin(a)*r;return [x(sideX(zz,yy)+.013),yy,zz]};
 m.quad(p(t,.415),p(q,.415),p(q,.440),p(t,.440),paint)}
 }
 // Hood seams and pressed creases follow the curved body surface.
@@ -1015,23 +1021,476 @@ radial([[x(.154),.062],[x(.157),.044],[x(.157),.001]],alloy);
 for(let i=0;i<5;i++){let a=i*TAU/5,cy=Math.cos(a)*.043,cz=Math.sin(a)*.043;
 for(let j=0;j<7;j++){let t=j*TAU/7,q=(j+1)*TAU/7;m.tri([x(.16),cy,cz],[x(.16),cy+Math.cos(t)*.010,cz+Math.sin(t)*.010],[x(.16),cy+Math.cos(q)*.010,cz+Math.sin(q)*.010],dark)}}
 }return m.upload()}
-const audiA4={body:audiMesh(),wheel:audiWheelMesh()};
+function egeaMesh(){
+let m=new Mesh(),paint='#666e73',chrome='#b9c6cb',silver='#b4bcc0',dark='#1b2125',glass='#263e4c',black='#10161a',R=1.44;
+function vertex(p,n,col){m.data.push(...p,...n,...rgb(col))}
+function beam(a,b,r,col,n=6){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);
+let p=(o,t)=>add(o,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)));
+for(let i=0;i<n;i++){let t=i*TAU/n,q=(i+1)*TAU/n;m.quad(p(a,t),p(a,q),p(b,q),p(b,t),col)}}
+function line(points,r,col){for(let i=1;i<points.length;i++)beam(points[i-1],points[i],r,col)}
+function patch(p,nu,nv,col){let normal=(u,v)=>norm(cross(sub(p(Math.min(1,u+.002),v),p(Math.max(0,u-.002),v)),sub(p(u,Math.min(1,v+.002)),p(u,Math.max(0,v-.002)))));
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){let u=x/nu,v=y/nv;vertex(p(u,v),normal(u,v),col)}}
+function panel(a,b,c,d,col,bow){patch((u,v)=>add(add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v)),mul(bow,Math.sin(u*Math.PI)*Math.sin(v*Math.PI))),10,5,col)}
+// Fiat Egea Cross hatch: 4.37 m long, 1.79 m wide, raised stance, black cladding.
+const sections=[[-2.19,.66,.58,.64],[-2.10,.77,.64,.70],[-1.92,.86,.73,.80],[-1.62,.895,.84,.89],[-1.25,.90,.95,.97],[-.7,.90,.99,1.0],[0,.90,.99,1.0],[.8,.90,.99,1.0],[1.4,.89,.98,.99],[1.82,.865,.95,.96],[2.06,.83,.84,.89],[2.16,.77,.72,.80],[2.19,.70,.64,.72]];
+function section(z){let i=0;while(i<sections.length-2&&z>sections[i+1][0])i++;
+let a=sections[i],b=sections[i+1],l=sections[Math.max(0,i-1)],r=sections[Math.min(sections.length-1,i+2)],d=b[0]-a[0],t=clamp((z-a[0])/d,0,1),t2=t*t,t3=t2*t;
+return [1,2,3].map(k=>(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*d*(b[k]-l[k])/(b[0]-l[0])+(-2*t3+3*t2)*b[k]+(t3-t2)*d*(r[k]-a[k])/(r[0]-a[0]))}
+function lower(z){let y=.30;for(let c of [-1.32,1.32]){let d=Math.abs(z-c),rad=.43;
+if(d<rad)y=Math.max(y,mix(.30,.36+Math.sqrt(rad*rad-d*d),smooth(0,.045,rad-d)))}return y}
+function hoodRise(z){return Math.sin(Math.PI*clamp((z+2.1)/.95,0,1))**1.4}
+function upperY(z,q){let [,sh,top]=section(z),h=hoodRise(z);q=clamp(q,0,1);
+if(q<.68)return mix(top+.03+h*.008,top+.018+h*.024,q/.68);
+if(q<.95)return mix(top+.018+h*.024,top-.012,(q-.68)/.27);
+return mix(top-.012,sh,(q-.95)/.05)}
+// Body shell: 11 points per cross-section.
+let rings=[],steps=96;for(let i=0;i<=steps;i++){let z=mix(-2.19,2.19,i/steps),[w,sh]=section(z),lo=lower(z),mid=mix(lo,sh,.48);
+rings.push([[-w,lo,z],[-w*1.005,mid,z],[-w,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w,sh,z],[w*1.005,mid,z],[w,lo,z]])}
+let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,10)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
+for(let i=0;i<steps;i++)for(let j=0;j<10;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]])vertex(rings[a][b],normals[a][b],paint);
+for(let i of [0,steps]){let ring=rings[i],center=[0,.46,ring[0][2]];for(let j=0;j<10;j++)m.tri(center,ring[j],ring[j+1],paint)}
+m.box(0,.26,0,1.30,.10,3.9,dark);
+// Roof and glass.
+let roof=(u,v)=>[(u*2-1)*mix(.66,.65,v),R+.03*Math.sin(v*Math.PI)-.045*(2*u-1)**2,mix(-.35,1.0,v)];
+patch(roof,12,12,paint);
+let wind=(u,v)=>{let a=2*u-1,w=mix(.80,.66,v);return [a*w,mix(.975,R-.045*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(-1.18,-.35,v)-.03*(1-a*a)*Math.sin(v*Math.PI)]};
+let rear=(u,v)=>{let a=2*u-1,w=mix(.78,.64,v);return [a*w,mix(.965,R-.045*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(1.88,1.0,v)+.03*(1-a*a)*Math.sin(v*Math.PI)]};
+patch(wind,14,7,glass);patch(rear,14,7,glass);
+line(Array.from({length:15},(_,i)=>wind(i/14,0)),.012,black);
+for(let [a,b] of [[.12,.46],[.55,.89]])line(Array.from({length:9},(_,i)=>{let p=wind(mix(a,b,i/8),.10+.025*Math.sin(i*Math.PI/8));return [p[0],p[1]+.008,p[2]-.008]}),.006,'#283137');
+line(Array.from({length:9},(_,i)=>{let p=rear(mix(.30,.70,i/8),.14);return [p[0],p[1]+.006,p[2]+.006]}),.005,'#283137');
+patch((u,v)=>{let p=rear(u,1);return [p[0],p[1]+.012-v*.02,p[2]+v*.12]},12,2,black);
+for(let side of [-1,1]){let x=t=>side*t;
+let a=[x(.80),.985,-1.12],b=[x(.80),.985,1.56],c=[x(.645),R-.045,1.0],d=[x(.655),R-.045,-.35];
+panel(a,b,c,d,glass,[x(.012),.008,0]);line([a,d,c,b],.011,black);beam(a,b,.012,chrome);
+beam([x(.80),.985,.20],[x(.65),R-.045,.20],.03,black);
+panel([x(.80),.975,-1.19],[x(.80),.985,-1.11],[x(.655),R-.045,-.34],[x(.662),R-.045,-.37],paint,[x(.008),.006,0]);
+m.tri([x(.80),.985,1.56],[x(.78),.965,1.88],[x(.645),R-.045,1.0],paint);
+patch((u,v)=>{let z=mix(-.35,1.0,u),xx=x(mix(.655,.645,u));return [xx,R-.045+v*.03*Math.sin(u*Math.PI),z]},12,2,paint);
+// Roof rails.
+beam([x(.575),1.475,-.20],[x(.575),1.475,.95],.016,silver);
+for(let z of [-.16,.38,.92])beam([x(.575),1.475,z],[x(.60),1.435,z],.014,silver);
+// Mirrors.
+beam([x(.80),.96,-1.0],[x(.92),1.01,-.97],.024,dark);
+let mirror=(u,v)=>{let t=u*TAU,r=Math.sin(v*Math.PI/2)**.7*(1-.1*v);return [x(.93+.04*v)+Math.cos(t)*.12*r,1.03+Math.sin(t)*.055*r+.008*v,mix(-1.08,-.80,v)]};
+patch(mirror,20,8,paint);
+function sp(z,y,off=.008){let [w,sh]=section(z),t=clamp((y-.30)/(sh-.30),0,1);return [x(w*(1+.005*Math.sin(t*Math.PI))+off),y,z]}
+for(let z of [-.98,.22,1.30])line([sp(z,.975),sp(z+.02,.66),sp(z+.05,.46),sp(z+.07,.42)],.006,'#4a555b');
+beam(sp(-.40,.90),sp(-.14,.90),.017,'#8e989d');beam(sp(.98,.90),sp(1.22,.90),.017,'#8e989d');
+// Side sill cladding with a silver trim between the arches, and black arch flares.
+let sill=(y0,y1,col,off)=>{for(let k=0;k<8;k++){let za=mix(-.86,.86,k/8),zb=mix(-.86,.86,(k+1)/8);m.quad(sp(za,y0,off),sp(zb,y0,off),sp(zb,y1,off),sp(za,y1,off),col)}};
+sill(.30,.46,dark,.011);sill(.455,.49,silver,.014);
+for(let zc of [-1.32,1.32])for(let k=0;k<14;k++){let t=-Math.PI/2+k*Math.PI/14,q=-Math.PI/2+(k+1)*Math.PI/14;
+let ar=(an,r)=>{let zz=zc+Math.sin(an)*r,yy=.36+Math.cos(an)*r;return [x(section(zz)[0]*1.005+.013),yy,zz]};
+m.quad(ar(t,.43),ar(q,.43),ar(q,.53),ar(t,.53),dark)}
+}
+// Front fascia.
+function frontPoint(x,y,offset=.018){offset*=.48;let lo=-2.19,hi=-1.62;
+function inside(z){let [w]=section(z),q=Math.abs(x)/w;return q<=1&&y<=upperY(z,q)}
+if(inside(lo))return [x,y,lo-offset];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [x,y,hi-offset]}
+function frontLine(points,r,col,depth=.05){line(points.map(([x,y])=>frontPoint(x,y,depth)),r,col)}
+let gw=v=>mix(.30,.44,Math.sin(v*Math.PI/2)),gy0=.40,gy1=.68,grille=(u,v,d=.032)=>frontPoint((2*u-1)*gw(v),mix(gy0,gy1,v),d);
+patch(grille,22,10,'#0d1317');
+line(Array.from({length:23},(_,i)=>grille(i/22,1,.042)),.009,chrome);line(Array.from({length:23},(_,i)=>grille(i/22,0,.042)),.009,chrome);
+line(Array.from({length:11},(_,i)=>grille(0,i/10,.042)),.009,chrome);line(Array.from({length:11},(_,i)=>grille(1,i/10,.042)),.009,chrome);
+for(let row=0;row<6;row++){let yy=.43+row*.046;for(let col=-7;col<=7;col++){let xx=col*.058+(row%2?.029:0),rx=.026,ry=.018;
+let pts=[[xx-rx,yy],[xx,yy+ry],[xx+rx,yy],[xx,yy-ry],[xx-rx,yy]];
+if(pts.some(([x,y])=>y<gy0+.02||y>gy1-.02||Math.abs(x)>gw((y-gy0)/(gy1-gy0))-.03))continue;
+frontLine(pts,.0022,'#33414a',.044)}}
+let lowerIn=(u,v)=>frontPoint((2*u-1)*mix(.50,.46,v),mix(.34,.42,v),.034);patch(lowerIn,16,3,'#0d1317');
+patch((u,v)=>frontPoint((2*u-1)*mix(.46,.40,v),mix(.30,.345,v),.046),14,2,silver);
+patch((u,v)=>frontPoint((2*u-1)*.25,mix(.385,.455,v),.06),10,2,'#cbd5d8');
+for(let side of [-1,1]){let x=t=>side*t;
+let lamp=(u,v,d=.04)=>frontPoint(x(mix(.50,.86,u)),mix(mix(.66,.74,u),mix(.76,.86,u),v),d);
+patch(lamp,18,6,'#202a30');
+let edge=d=>[...Array.from({length:17},(_,i)=>lamp(i/16,0,d)),...Array.from({length:7},(_,i)=>lamp(1,i/6,d)),...Array.from({length:17},(_,i)=>lamp(1-i/16,1,d)),...Array.from({length:7},(_,i)=>lamp(0,1-i/6,d))];
+line(edge(.048),.008,'#445159');line(edge(.054),.0035,'#aab9bf');
+patch((u,v)=>lamp(mix(.14,.50,u),mix(.30,.62,v),.062),10,3,'#9fb4bd');
+line(Array.from({length:14},(_,i)=>lamp(mix(.12,.94,i/13),.80,.07)),.0075,'#d7f6ff');
+patch((u,v)=>frontPoint(x(mix(.58,.78,u)),mix(.36,.50,v),.04),8,4,'#10161a');
+frontLine([[x(.58),.355],[x(.78),.355]],.007,silver,.052);
+patch((u,v)=>frontPoint(x(mix(.64,.72,u)),mix(.40,.46,v),.056),4,2,'#cfd8dc')}
+// Rear.
+function rearSurface(xx,yy,off=.02){off*=.52;let lo=2.19,hi=1.70;
+function inside(z){let [w,sh,top]=section(z),q=Math.abs(xx)/w;return q<=1&&yy<=top+.034-.05*q**4&&yy>=lower(z)}
+if(inside(lo))return [xx,yy,lo+off];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [xx,yy,hi+off]}
+patch((u,v)=>rearSurface((2*u-1)*mix(.48,.44,v),mix(.31,.37,v),.046),14,2,silver);
+patch((u,v)=>rearSurface((2*u-1)*.26,mix(.56,.70,v),.05),12,3,'#cbd5d8');
+beam([.55,.335,2.10],[.55,.335,2.25],.034,chrome);beam([.55,.335,2.20],[.55,.335,2.262],.024,black);
+for(let side of [-1,1]){let x=t=>side*t;
+let tail=(u,v,d=.043)=>rearSurface(x(mix(.28,.84,u)),mix(mix(.74,.76,u),mix(.84,.90,u),v),d);
+patch(tail,20,5,'#4a1c20');
+let edge=d=>[...Array.from({length:17},(_,i)=>tail(i/16,0,d)),...Array.from({length:6},(_,i)=>tail(1,i/5,d)),...Array.from({length:17},(_,i)=>tail(1-i/16,1,d)),...Array.from({length:6},(_,i)=>tail(0,1-i/5,d))];
+line(edge(.05),.006,'#68757c');
+line(Array.from({length:17},(_,i)=>tail(mix(.03,.97,i/16),.62,.056)),.012,'#ff3a1f');
+for(let j=0;j<5;j++)patch((u,v)=>tail(.06+j*.18+u*.12,mix(.12,.45,v),.052),3,2,j%2?'#d5442f':'#f36242');
+patch((u,v)=>rearSurface(x(mix(.70,.80,u)),mix(.36,.40,v),.05),4,2,'#a8352a')}
+// Hood creases.
+function hoodAt(x,z,off=.004){return [x,upperY(z,Math.abs(x)/section(z)[0])+off,z]}
+for(let sx of [-.30,.30])line(Array.from({length:17},(_,i)=>hoodAt(sx*mix(.55,1,i/16),mix(-1.98,-1.30,i/16))),.005,'#4e5a61');
+return m.upload()
+}
+
+const audiA4={body:audiMesh(),wheel:audiWheelMesh(),wx:.88,wz:1.42,wk:1};
+const egeaCar={body:egeaMesh(),wheel:audiA4.wheel,wx:.79,wz:1.32,wk:1};
+function r34WheelMesh(){let m=new Mesh(),rubber='#20252a',gold='#a38c62',disc='#3b434a',caliper='#e0602a';
+function p(x,t,r){return [x,Math.cos(t)*r,Math.sin(t)*r]}
+function radial(profile,col){let normal=(j,t)=>{let a=profile[Math.max(0,j-1)],b=profile[Math.min(profile.length-1,j+1)],dx=b[0]-a[0],dr=b[1]-a[1];return norm([-dr,dx*Math.cos(t),dx*Math.sin(t)])};
+for(let j=0;j<profile.length-1;j++)for(let i=0;i<32;i++){
+for(let [k,t] of [[j,i],[j,i+1],[j+1,i+1],[j,i],[j+1,i+1],[j+1,i]]){let a=t*TAU/32,[px,pr]=profile[k];m.data.push(...p(px,a,pr),...normal(k,a),...rgb(col))}}}
+radial([[-.135,.25],[-.14,.29],[-.13,.325],[-.105,.35],[.105,.35],[.13,.325],[.14,.29],[.135,.25]],rubber);
+for(let side of [-1,1]){let x=t=>side*t;
+radial([[x(.137),.252],[x(.145),.242],[x(.148),.226]],gold);
+radial([[x(.144),.226],[x(.142),.211]],'#626f75');
+radial([[x(.100),.215],[x(.100),.05]],disc);
+for(let k=0;k<6;k++){let a=k*TAU/6;
+m.quad(p(x(.153),a-.14,.052),p(x(.153),a+.14,.052),p(x(.146),a+.08,.222),p(x(.146),a-.08,.222),gold)}
+radial([[x(.155),.056],[x(.159),.043],[x(.159),.001]],gold);
+for(let i=0;i<5;i++){let a=i*TAU/5,cy=Math.cos(a)*.032,cz=Math.sin(a)*.032;
+for(let j=0;j<6;j++){let t=j*TAU/6,q=(j+1)*TAU/6;m.tri([x(.162),cy,cz],[x(.162),cy+Math.cos(t)*.008,cz+Math.sin(t)*.008],[x(.162),cy+Math.cos(q)*.008,cz+Math.sin(q)*.008],'#222b31')}}
+// Brake caliper seen between the spokes.
+for(let i=0;i<8;i++){let a=.5+i*.12,b=.5+(i+1)*.12;m.quad(p(x(.112),a,.13),p(x(.112),b,.13),p(x(.112),b,.205),p(x(.112),a,.205),caliper)}
+}return m.upload()}
+function r34Mesh(){
+let m=new Mesh(),paint='#1d49be',chrome='#b9c6cb',silver='#b4bcc0',dark='#1b2125',glass='#263e4c',black='#10161a',R=1.33;
+function vertex(p,n,col){m.data.push(...p,...n,...rgb(col))}
+function beam(a,b,r,col,n=6){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);
+let p=(o,t)=>add(o,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)));
+for(let i=0;i<n;i++){let t=i*TAU/n,q=(i+1)*TAU/n;m.quad(p(a,t),p(a,q),p(b,q),p(b,t),col)}}
+function line(points,r,col){for(let i=1;i<points.length;i++)beam(points[i-1],points[i],r,col)}
+function patch(p,nu,nv,col){let normal=(u,v)=>norm(cross(sub(p(Math.min(1,u+.002),v),p(Math.max(0,u-.002),v)),sub(p(u,Math.min(1,v+.002)),p(u,Math.max(0,v-.002)))));
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){let u=x/nu,v=y/nv;vertex(p(u,v),normal(u,v),col)}}
+function panel(a,b,c,d,col,bow){patch((u,v)=>add(add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v)),mul(bow,Math.sin(u*Math.PI)*Math.sin(v*Math.PI))),10,5,col)}
+// Nissan Skyline GT-R R34: 4.60 m long, 1.785 m wide, 1.36 m tall coupe.
+const sections=[[-2.30,.70,.52,.58],[-2.22,.80,.58,.66],[-2.00,.87,.66,.74],[-1.60,.893,.79,.83],[-1.15,.893,.88,.91],[-.6,.893,.93,.95],[0,.893,.93,.95],[.8,.893,.94,.96],[1.4,.89,.945,.96],[1.85,.875,.93,.95],[2.10,.85,.86,.90],[2.25,.78,.76,.82],[2.30,.72,.68,.74]];
+function section(z){let i=0;while(i<sections.length-2&&z>sections[i+1][0])i++;
+let a=sections[i],b=sections[i+1],l=sections[Math.max(0,i-1)],r=sections[Math.min(sections.length-1,i+2)],d=b[0]-a[0],t=clamp((z-a[0])/d,0,1),t2=t*t,t3=t2*t;
+return [1,2,3].map(k=>(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*d*(b[k]-l[k])/(b[0]-l[0])+(-2*t3+3*t2)*b[k]+(t3-t2)*d*(r[k]-a[k])/(r[0]-a[0]))}
+function lower(z){let y=.22;for(let c of [-1.33,1.33]){let d=Math.abs(z-c),rad=.41;
+if(d<rad)y=Math.max(y,mix(.22,.34+Math.sqrt(rad*rad-d*d),smooth(0,.045,rad-d)))}return y}
+function hoodRise(z){return Math.sin(Math.PI*clamp((z+2.2)/1.0,0,1))**1.4}
+function upperY(z,q){let [,sh,top]=section(z),h=hoodRise(z);q=clamp(q,0,1);
+if(q<.68)return mix(top+.03+h*.012,top+.018+h*.03,q/.68);
+if(q<.95)return mix(top+.018+h*.03,top-.012,(q-.68)/.27);
+return mix(top-.012,sh,(q-.95)/.05)}
+let rings=[],steps=100;for(let i=0;i<=steps;i++){let z=mix(-2.30,2.30,i/steps),[w,sh]=section(z),lo=lower(z),mid=mix(lo,sh,.48);
+rings.push([[-w,lo,z],[-w*1.005,mid,z],[-w,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w,sh,z],[w*1.005,mid,z],[w,lo,z]])}
+let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,10)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
+for(let i=0;i<steps;i++)for(let j=0;j<10;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]])vertex(rings[a][b],normals[a][b],paint);
+for(let i of [0,steps]){let ring=rings[i],center=[0,.46,ring[0][2]];for(let j=0;j<10;j++)m.tri(center,ring[j],ring[j+1],paint)}
+m.box(0,.20,0,1.30,.12,4.0,dark);
+// Roof and glass: low, raked greenhouse.
+let roof=(u,v)=>[(u*2-1)*mix(.63,.62,v),R+.03*Math.sin(v*Math.PI)-.04*(2*u-1)**2,mix(-.05,.70,v)];
+patch(roof,12,10,paint);
+let wind=(u,v)=>{let a=2*u-1,w=mix(.80,.63,v);return [a*w,mix(.90,R-.04*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(-1.05,-.05,v)-.03*(1-a*a)*Math.sin(v*Math.PI)]};
+let rear=(u,v)=>{let a=2*u-1,w=mix(.78,.62,v);return [a*w,mix(.955,R-.04*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(1.46,.70,v)+.03*(1-a*a)*Math.sin(v*Math.PI)]};
+patch(wind,14,7,glass);patch(rear,14,7,glass);
+line(Array.from({length:15},(_,i)=>wind(i/14,0)),.012,black);
+for(let [a,b] of [[.12,.46],[.55,.89]])line(Array.from({length:9},(_,i)=>{let q=wind(mix(a,b,i/8),.10+.025*Math.sin(i*Math.PI/8));return [q[0],q[1]+.008,q[2]-.008]}),.006,'#283137');
+for(let side of [-1,1]){let x=t=>side*t;
+let a=[x(.80),.935,-.98],b=[x(.80),.94,1.30],c=[x(.625),R-.04,.70],d=[x(.635),R-.04,-.05];
+panel(a,b,c,d,glass,[x(.012),.008,0]);line([a,d,c,b],.011,black);beam(a,b,.012,chrome);
+beam([x(.80),.94,.40],[x(.63),R-.04,.40],.026,black);
+panel([x(.80),.90,-1.06],[x(.80),.935,-.98],[x(.635),R-.04,-.05],[x(.63),R-.04,-.08],paint,[x(.008),.006,0]);
+m.tri([x(.80),.94,1.30],[x(.78),.955,1.46],[x(.62),R-.04,.70],paint);
+patch((u,v)=>{let z=mix(-.05,.70,u),xx=x(mix(.635,.625,u));return [xx,R-.04+v*.03*Math.sin(u*Math.PI),z]},12,2,paint);
+// Mirrors on the A-pillar base.
+beam([x(.80),.98,-.92],[x(.93),1.02,-.90],.022,dark);
+let mirror=(u,v)=>{let t=u*TAU,r=Math.sin(v*Math.PI/2)**.7*(1-.1*v);return [x(.95+.04*v)+Math.cos(t)*.115*r,1.04+Math.sin(t)*.055*r+.008*v,mix(-.98,-.72,v)]};
+patch(mirror,20,8,paint);
+function sp(z,y,off=.008){let [w,sh]=section(z),t=clamp((y-.22)/(sh-.22),0,1);return [x(w*(1+.005*Math.sin(t*Math.PI))+off),y,z]}
+for(let z of [-.92,.40])line([sp(z,.935),sp(z+.02,.66),sp(z+.05,.44),sp(z+.07,.36)],.006,'#0f2a6a');
+beam(sp(.10,.86),sp(.32,.86),.017,chrome);
+// Amber side marker on the front fender.
+patch((u,v)=>sp(mix(-1.52,-1.40,u),mix(.60,.64,v),.012),4,2,'#ff9a1f');
+// Side skirts and flared arch lips in body colour.
+for(let k=0;k<10;k++){let za=mix(-.90,.90,k/10),zb=mix(-.90,.90,(k+1)/10);
+m.quad(sp(za,.22,.026),sp(zb,.22,.026),sp(zb,.40,.016),sp(za,.40,.016),paint);
+m.quad(sp(za,.22,.026),sp(zb,.22,.026),sp(zb,.232,.027),sp(za,.232,.027),black)}
+for(let zc of [-1.33,1.33])for(let k=0;k<14;k++){let t=-Math.PI/2+k*Math.PI/14,q=-Math.PI/2+(k+1)*Math.PI/14;
+let ar=(an,r)=>{let zz=zc+Math.sin(an)*r,yy=.34+Math.cos(an)*r;return [x(section(zz)[0]*1.005+.012),yy,zz]};
+m.quad(ar(t,.41),ar(q,.41),ar(q,.445),ar(t,.445),paint)}
+}
+// Front fascia.
+function frontPoint(x,y,offset=.018){offset*=.48;let lo=-2.30,hi=-1.70;
+function inside(z){let [w]=section(z),q=Math.abs(x)/w;return q<=1&&y<=upperY(z,q)}
+if(inside(lo))return [x,y,lo-offset];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [x,y,hi-offset]}
+function frontLine(points,r,col,depth=.05){line(points.map(([x,y])=>frontPoint(x,y,depth)),r,col)}
+// Upper grille between the headlamps.
+let ug=(u,v,d=.03)=>frontPoint((2*u-1)*mix(.40,.44,v),mix(.625,.745,v),d);
+patch(ug,18,5,'#0d1317');
+for(let y of [.665,.695,.725])frontLine(Array.from({length:11},(_,i)=>[mix(-.38,.38,i/10),y]),.004,'#3a464d',.04);
+line(Array.from({length:19},(_,i)=>ug(i/18,1,.04)),.007,'#27323a');
+// Lower bumper: plate recess flanked by black mesh openings, black splitter.
+for(let side of [-1,1]){let x=t=>side*t;
+patch((u,v)=>frontPoint(x(mix(.34,.70,u)),mix(.27,.37,v),.036),10,3,'#0d1317');
+for(let y of [.295,.32,.345])frontLine([[x(.36),y],[x(.68),y]],.0035,'#3a464d',.046);
+patch((u,v)=>frontPoint(x(mix(.78,.87,u)),mix(.30,.52,v),.04),3,6,black);
+// Amber turn signal in the bumper corner.
+patch((u,v)=>frontPoint(x(mix(.58,.78,u)),mix(.40,.47,v),.045),8,3,'#ff9a1f');
+// Rectangular headlamp with two round projectors.
+let lamp=(u,v,d=.04)=>frontPoint(x(mix(.47,.89,u)),mix(mix(.60,.64,u),mix(.74,.79,u),v),d);
+patch(lamp,18,6,'#202a30');
+let edge=d=>[...Array.from({length:17},(_,i)=>lamp(i/16,0,d)),...Array.from({length:7},(_,i)=>lamp(1,i/6,d)),...Array.from({length:17},(_,i)=>lamp(1-i/16,1,d)),...Array.from({length:7},(_,i)=>lamp(0,1-i/6,d))];
+line(edge(.048),.008,'#445159');line(edge(.056),.0035,chrome);
+let disc=(cx,cy,rx,ry,d,col)=>patch((a,b)=>frontPoint(x(cx+Math.cos(a*TAU)*rx*b),cy+Math.sin(a*TAU)*ry*b,d),16,2,col);
+for(let [cx,cy] of [[.60,.69],[.77,.705]]){disc(cx,cy,.064,.054,.058,'#c9d8df');disc(cx,cy,.026,.022,.068,'#d7f6ff');
+line(Array.from({length:17},(_,i)=>frontPoint(x(cx+Math.cos(i*TAU/16)*.068),cy+Math.sin(i*TAU/16)*.058,.064)),.005,chrome)}}
+patch((u,v)=>frontPoint((2*u-1)*.27,mix(.285,.415,v),.044),8,3,black);
+patch((u,v)=>frontPoint((2*u-1)*.23,mix(.305,.395,v),.06),10,2,'#cbd5d8');
+patch((u,v)=>frontPoint((2*u-1)*.82,mix(.185,.225,v),.13),24,2,black);
+// Rear.
+function rearSurface(xx,yy,off=.02){off*=.52;let lo=2.30,hi=1.75;
+function inside(z){let [w,sh,top]=section(z),q=Math.abs(xx)/w;return q<=1&&yy<=top+.034-.05*q**4&&yy>=lower(z)}
+if(inside(lo))return [xx,yy,lo+off];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [xx,yy,hi+off]}
+patch((u,v)=>rearSurface((2*u-1)*.80,mix(.23,.40,v),.045),20,3,black);
+patch((u,v)=>rearSurface((2*u-1)*.24,mix(.46,.56,v),.05),10,3,'#cbd5d8');
+for(let side of [-1,1]){let x=t=>side*t;
+patch((u,v)=>rearSurface(x(mix(.20,.84,u)),mix(.575,.745,v),.04),18,4,'#10161a');
+let rd=(cx,cy,r,d,col)=>patch((a,b)=>rearSurface(x(cx+Math.cos(a*TAU)*r*b),cy+Math.sin(a*TAU)*r*b,d),16,2,col);
+for(let cx of [.62,.37]){rd(cx,.66,.082,.055,'#b3241a');rd(cx,.66,.046,.062,'#7a1f1b');
+line(Array.from({length:17},(_,i)=>rearSurface(x(cx+Math.cos(i*TAU/16)*.088),.66+Math.sin(i*TAU/16)*.088,.06)),.005,chrome);
+line(Array.from({length:17},(_,i)=>rearSurface(x(cx+Math.cos(i*TAU/16)*.062),.66+Math.sin(i*TAU/16)*.062,.066)),.0045,'#ff3a1f')}
+// Twin round exhaust tips.
+beam([x(.50),.275,2.16],[x(.50),.275,2.34],.05,chrome);beam([x(.50),.275,2.30],[x(.50),.275,2.37],.036,black);
+// Wing uprights and end plates.
+beam([x(.52),.96,1.70],[x(.52),1.16,1.74],.024,paint);beam([x(.52),.96,1.80],[x(.52),1.16,1.82],.024,paint);
+m.quad([x(.80),1.10,1.52],[x(.80),1.10,1.98],[x(.80),1.25,1.98],[x(.80),1.25,1.52],paint)}
+patch((u,v)=>[(u*2-1)*.80,1.17+.045*v+.02*Math.sin(v*Math.PI),mix(1.52,1.98,v)],14,4,paint);
+patch((u,v)=>[(u*2-1)*.80,1.154+.045*v+.012*Math.sin(v*Math.PI),mix(1.52,1.98,v)],14,4,paint);
+// Hood vents and creases.
+function hoodAt(x,z,off=.004){return [x,upperY(z,Math.abs(x)/section(z)[0])+off,z]}
+for(let sx of [-1,1]){patch((u,v)=>hoodAt(sx*mix(.42,.64,u),mix(-1.50,-1.32,v),.006),5,3,'#10161a');
+line(Array.from({length:17},(_,i)=>hoodAt(sx*mix(.30,.50,i/16),mix(-2.0,-1.15,i/16))),.0045,'#16399c')}
+return m.upload()
+}
+
+const r34Car={body:r34Mesh(),wheel:r34WheelMesh(),wx:.76,wz:1.33,wk:.95};
+function urusMesh(){
+let m=new Mesh(),paint='#f4c20d',chrome='#b9c6cb',silver='#b4bcc0',dark='#1b2125',glass='#263e4c',black='#10161a',R=1.60;
+function vertex(p,n,col){m.data.push(...p,...n,...rgb(col))}
+function beam(a,b,r,col,n=6){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);
+let p=(o,t)=>add(o,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)));
+for(let i=0;i<n;i++){let t=i*TAU/n,q=(i+1)*TAU/n;m.quad(p(a,t),p(a,q),p(b,q),p(b,t),col)}}
+function line(points,r,col){for(let i=1;i<points.length;i++)beam(points[i-1],points[i],r,col)}
+function patch(p,nu,nv,col){let normal=(u,v)=>norm(cross(sub(p(Math.min(1,u+.002),v),p(Math.max(0,u-.002),v)),sub(p(u,Math.min(1,v+.002)),p(u,Math.max(0,v-.002)))));
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){let u=x/nu,v=y/nv;vertex(p(u,v),normal(u,v),col)}}
+function panel(a,b,c,d,col,bow){patch((u,v)=>add(add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v)),mul(bow,Math.sin(u*Math.PI)*Math.sin(v*Math.PI))),10,5,col)}
+// Lamborghini Urus: 5.11 m long, 1.99 m wide, 1.64 m tall coupe-SUV.
+const sections=[[-2.55,.76,.62,.70],[-2.47,.86,.72,.82],[-2.25,.93,.85,.95],[-1.85,.97,.97,1.04],[-1.3,.99,1.02,1.08],[-.6,.995,1.04,1.10],[0,.995,1.05,1.10],[.8,.99,1.06,1.10],[1.5,.985,1.06,1.10],[2.0,.96,1.05,1.08],[2.35,.92,1.00,1.04],[2.50,.86,.90,.96],[2.55,.78,.80,.88]];
+function section(z){let i=0;while(i<sections.length-2&&z>sections[i+1][0])i++;
+let a=sections[i],b=sections[i+1],l=sections[Math.max(0,i-1)],r=sections[Math.min(sections.length-1,i+2)],d=b[0]-a[0],t=clamp((z-a[0])/d,0,1),t2=t*t,t3=t2*t;
+return [1,2,3].map(k=>(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*d*(b[k]-l[k])/(b[0]-l[0])+(-2*t3+3*t2)*b[k]+(t3-t2)*d*(r[k]-a[k])/(r[0]-a[0]))}
+function lower(z){let y=.30;for(let c of [-1.5,1.5]){let d=Math.abs(z-c),rad=.48;
+if(d<rad)y=Math.max(y,mix(.30,.41+Math.sqrt(rad*rad-d*d),smooth(0,.05,rad-d)))}return y}
+function upperY(z,q){let [,sh,top]=section(z);q=clamp(q,0,1);
+if(q<.68)return mix(top+.02,top+.004,q/.68);
+if(q<.95)return mix(top+.004,top-.02,(q-.68)/.27);
+return mix(top-.02,sh,(q-.95)/.05)}
+let rings=[],steps=110;for(let i=0;i<=steps;i++){let z=mix(-2.55,2.55,i/steps),[w,sh]=section(z),lo=lower(z),mid=mix(lo,sh,.5);
+rings.push([[-w,lo,z],[-w*1.006,mid,z],[-w,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w,sh,z],[w*1.006,mid,z],[w,lo,z]])}
+let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,10)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
+for(let i=0;i<steps;i++)for(let j=0;j<10;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]])vertex(rings[a][b],normals[a][b],paint);
+for(let i of [0,steps]){let ring=rings[i],center=[0,.55,ring[0][2]];for(let j=0;j<10;j++)m.tri(center,ring[j],ring[j+1],paint)}
+m.box(0,.28,0,1.40,.12,4.4,dark);
+// Greenhouse
+let roof=(u,v)=>[(u*2-1)*mix(.74,.72,v),R+.03*Math.sin(v*Math.PI)-.05*(2*u-1)**2,mix(-.02,.95,v)];
+patch(roof,12,10,paint);
+let wind=(u,v)=>{let a=2*u-1,w=mix(.93,.74,v);return [a*w,mix(1.08,R-.05*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(-1.12,-.02,v)-.03*(1-a*a)*Math.sin(v*Math.PI)]};
+let rear=(u,v)=>{let a=2*u-1,w=mix(.80,.68,v);return [a*w,mix(1.085,R-.05*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(2.05,.95,v)+.03*(1-a*a)*Math.sin(v*Math.PI)]};
+patch(wind,14,7,glass);patch(rear,14,7,glass);
+line(Array.from({length:15},(_,i)=>wind(i/14,0)),.012,black);
+for(let side of [-1,1]){let x=t=>side*t;
+let a=[x(.93),1.09,-1.05],b=[x(.93),1.10,2.05],c=[x(.72),R-.05,.95],d=[x(.74),R-.05,-.02];
+panel(a,b,c,d,glass,[x(.012),.008,0]);line([a,d,c,b],.011,black);
+beam([x(.93),1.10,.55],[x(.73),R-.05,.55],.03,black);
+beam([x(.76),R-.035,-.02],[x(.76),R-.035,.95],.016,silver);
+panel([x(.93),1.04,-1.10],[x(.93),1.09,-1.05],[x(.74),R-.05,-.02],[x(.73),R-.05,-.06],paint,[x(.008),.006,0]);
+m.tri([x(.93),1.10,2.05],[x(.78),1.09,2.05],[x(.68),R-.05,.95],paint);
+// Mirrors
+beam([x(.93),1.17,-.98],[x(1.04),1.20,-.95],.024,dark);
+let mirror=(u,v)=>{let t=u*TAU,r=Math.sin(v*Math.PI/2)**.7*(1-.1*v);return [x(1.05+.04*v)+Math.cos(t)*.12*r,1.22+Math.sin(t)*.06*r+.008*v,mix(-1.0,-.74,v)]};
+patch(mirror,20,8,paint);
+function sp(z,y,off=.008){let [w,sh]=section(z),t=clamp((y-.30)/(sh-.30),0,1);return [x(w*(1+.006*Math.sin(t*Math.PI))+off),y,z]}
+for(let z of [-1.0,.50])line([sp(z,1.02),sp(z+.02,.76),sp(z+.05,.52),sp(z+.07,.44)],.006,'#6b5200');
+beam(sp(.15,.95),sp(.37,.95),.018,chrome);
+// Black sill cladding
+for(let k=0;k<10;k++){let za=mix(-1.0,1.0,k/10),zb=mix(-1.0,1.0,(k+1)/10);
+m.quad(sp(za,.30,.03),sp(zb,.30,.03),sp(zb,.50,.02),sp(za,.50,.02),dark)}
+// Black arch cladding
+for(let zc of [-1.5,1.5])for(let k=0;k<16;k++){let t=-Math.PI/2+k*Math.PI/16,q=-Math.PI/2+(k+1)*Math.PI/16;
+let ar=(an,r)=>{let zz=zc+Math.sin(an)*r,yy=.41+Math.cos(an)*r;return [x(section(zz)[0]*1.006+.014),yy,zz]};
+m.quad(ar(t,.48),ar(q,.48),ar(q,.55),ar(t,.55),dark)}
+}
+// Front fascia
+function frontPoint(x,y,offset=.018){offset*=.48;let lo=-2.55,hi=-1.95;
+function inside(z){let [w]=section(z),q=Math.abs(x)/w;return q<=1&&y<=upperY(z,q)}
+if(inside(lo))return [x,y,lo-offset];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [x,y,hi-offset]}
+function frontLine(points,r,col,depth=.05){line(points.map(([x,y])=>frontPoint(x,y,depth)),r,col)}
+// Upper grille
+patch((u,v)=>frontPoint((2*u-1)*mix(.42,.50,v),mix(.56,.72,v),.04),18,5,'#0d1317');
+for(let y of [.60,.64,.68])frontLine(Array.from({length:11},(_,i)=>[mix(-.40,.40,i/10),y]),.004,'#3a464d',.05);
+// Big black lower intake
+patch((u,v)=>frontPoint((2*u-1)*.78,mix(.34,.50,v),.045),20,4,'#0d1317');
+for(let y of [.38,.42,.46])frontLine(Array.from({length:11},(_,i)=>[mix(-.74,.74,i/10),y]),.004,'#3a464d',.055);
+patch((u,v)=>frontPoint((2*u-1)*.30,mix(.50,.55,v),.05),8,2,'#cbd5d8');
+patch((u,v)=>frontPoint((2*u-1)*.88,mix(.30,.34,v),.12),24,2,black);
+for(let side of [-1,1]){let x=t=>side*t;
+// slim Y-shaped LED headlamp
+let lamp=(u,v,d=.04)=>frontPoint(x(mix(.50,.93,u)),mix(mix(.77,.82,u),mix(.84,.90,u),v),d);
+patch(lamp,18,5,'#202a30');
+line(Array.from({length:17},(_,i)=>lamp(i/16,.5,.06)),.012,'#d7f6ff');
+line([lamp(.55,.5,.06),lamp(.80,.95,.06)],.009,'#d7f6ff');
+line([lamp(.55,.5,.06),lamp(.80,.05,.06)],.009,'#d7f6ff');
+line(Array.from({length:17},(_,i)=>lamp(i/16,0,.05)),.006,'#445159');
+line(Array.from({length:17},(_,i)=>lamp(i/16,1,.05)),.006,'#445159');
+// corner intakes
+patch((u,v)=>frontPoint(x(mix(.80,.94,u)),mix(.40,.66,v),.05),4,6,black);
+}
+// Rear
+function rearSurface(xx,yy,off=.02){off*=.52;let lo=2.55,hi=2.0;
+function inside(z){let [w,sh,top]=section(z),q=Math.abs(xx)/w;return q<=1&&yy<=top+.01-.05*q**4&&yy>=lower(z)}
+if(inside(lo))return [xx,yy,lo+off];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [xx,yy,hi+off]}
+patch((u,v)=>rearSurface((2*u-1)*.86,mix(.32,.55,v),.05),20,3,black);
+patch((u,v)=>rearSurface((2*u-1)*.22,mix(.64,.72,v),.05),10,3,'#cbd5d8');
+// connected LED tail bar
+patch((u,v)=>rearSurface((2*u-1)*.88,mix(.86,.93,v),.05),30,2,'#2a1012');
+line(Array.from({length:31},(_,i)=>rearSurface(mix(-.86,.86,i/30),.895,.062)),.012,'#ff3a1f');
+for(let side of [-1,1]){let x=t=>side*t;
+patch((u,v)=>rearSurface(x(mix(.55,.88,u)),mix(.74,.86,v),.045),10,3,'#10161a');
+line(Array.from({length:9},(_,i)=>rearSurface(x(mix(.58,.86,i/8)),.80,.06)),.009,'#ff3a1f');
+// quad exhaust tips
+for(let cx of [.40,.60])beam([x(cx),.46,2.38],[x(cx),.46,2.58],.05,chrome),beam([x(cx),.46,2.52],[x(cx),.46,2.60],.036,black);
+}
+// Hood creases
+function hoodAt(x,z,off=.004){return [x,upperY(z,Math.abs(x)/section(z)[0])+off,z]}
+for(let sx of [-1,1])line(Array.from({length:17},(_,i)=>hoodAt(sx*mix(.30,.46,i/16),mix(-2.2,-1.1,i/16))),.005,'#6b5200');
+return m.upload()
+}
+
+const urusCar={body:urusMesh(),wheel:audiA4.wheel,wx:.93,wz:1.50,wk:1.14};
+function jeskoMesh(){
+let m=new Mesh(),paint='#2a2c33',chrome='#b9c6cb',silver='#b4bcc0',dark='#1b2125',glass='#263e4c',black='#10161a',R=1.18;
+function vertex(p,n,col){m.data.push(...p,...n,...rgb(col))}
+function beam(a,b,r,col,n=6){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);
+let p=(o,t)=>add(o,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)));
+for(let i=0;i<n;i++){let t=i*TAU/n,q=(i+1)*TAU/n;m.quad(p(a,t),p(a,q),p(b,q),p(b,t),col)}}
+function line(points,r,col){for(let i=1;i<points.length;i++)beam(points[i-1],points[i],r,col)}
+function patch(p,nu,nv,col){let normal=(u,v)=>norm(cross(sub(p(Math.min(1,u+.002),v),p(Math.max(0,u-.002),v)),sub(p(u,Math.min(1,v+.002)),p(u,Math.max(0,v-.002)))));
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){let u=x/nu,v=y/nv;vertex(p(u,v),normal(u,v),col)}}
+function panel(a,b,c,d,col,bow){patch((u,v)=>add(add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v)),mul(bow,Math.sin(u*Math.PI)*Math.sin(v*Math.PI))),10,5,col)}
+// Koenigsegg Jesko: 4.61 m long, 2.03 m wide, 1.20 m tall hypercar.
+const sections=[[-2.30,.70,.40,.48],[-2.22,.82,.50,.58],[-2.0,.92,.60,.68],[-1.6,.99,.68,.76],[-1.2,1.01,.72,.80],[-.6,1.015,.76,.84],[0,1.015,.78,.86],[.8,1.01,.78,.86],[1.4,1.0,.78,.85],[1.85,.97,.76,.82],[2.10,.92,.72,.78],[2.25,.84,.66,.72],[2.30,.76,.60,.66]];
+function section(z){let i=0;while(i<sections.length-2&&z>sections[i+1][0])i++;
+let a=sections[i],b=sections[i+1],l=sections[Math.max(0,i-1)],r=sections[Math.min(sections.length-1,i+2)],d=b[0]-a[0],t=clamp((z-a[0])/d,0,1),t2=t*t,t3=t2*t;
+return [1,2,3].map(k=>(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*d*(b[k]-l[k])/(b[0]-l[0])+(-2*t3+3*t2)*b[k]+(t3-t2)*d*(r[k]-a[k])/(r[0]-a[0]))}
+function lower(z){let y=.22;for(let c of [-1.35,1.35]){let d=Math.abs(z-c),rad=.42;
+if(d<rad)y=Math.max(y,mix(.22,.38+Math.sqrt(rad*rad-d*d),smooth(0,.045,rad-d)))}return y}
+function upperY(z,q){let [,sh,top]=section(z);q=clamp(q,0,1);
+if(q<.68)return mix(top+.015,top+.0,q/.68);
+if(q<.95)return mix(top,top-.03,(q-.68)/.27);
+return mix(top-.03,sh,(q-.95)/.05)}
+let rings=[],steps=110;for(let i=0;i<=steps;i++){let z=mix(-2.30,2.30,i/steps),[w,sh]=section(z),lo=lower(z),mid=mix(lo,sh,.5);
+rings.push([[-w,lo,z],[-w*1.006,mid,z],[-w,sh,z],[-w*.95,upperY(z,.95),z],[-w*.68,upperY(z,.68),z],[0,upperY(z,0),z],[w*.68,upperY(z,.68),z],[w*.95,upperY(z,.95),z],[w,sh,z],[w*1.006,mid,z],[w,lo,z]])}
+let normals=rings.map((ring,i)=>ring.map((p,j)=>norm(cross(sub(ring[Math.min(j+1,10)],ring[Math.max(j-1,0)]),sub(rings[Math.min(i+1,steps)][j],rings[Math.max(i-1,0)][j])))));
+for(let i=0;i<steps;i++)for(let j=0;j<10;j++)for(let [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]])vertex(rings[a][b],normals[a][b],paint);
+for(let i of [0,steps]){let ring=rings[i],center=[0,.40,ring[0][2]];for(let j=0;j<10;j++)m.tri(center,ring[j],ring[j+1],paint)}
+m.box(0,.20,0,1.40,.10,4.0,dark);
+// Bubble cabin
+let roof=(u,v)=>[(u*2-1)*mix(.52,.50,v),R+.02*Math.sin(v*Math.PI)-.05*(2*u-1)**2,mix(-.05,.70,v)];
+patch(roof,12,10,paint);
+let wind=(u,v)=>{let a=2*u-1,w=mix(.86,.52,v);return [a*w,mix(.84,R-.04*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(-.98,-.05,v)-.03*(1-a*a)*Math.sin(v*Math.PI)]};
+let rear=(u,v)=>{let a=2*u-1,w=mix(.78,.50,v);return [a*w,mix(.855,R-.04*a*a,v)+.02*(1-a*a)*Math.sin(v*Math.PI),mix(1.50,.70,v)+.03*(1-a*a)*Math.sin(v*Math.PI)]};
+patch(wind,14,7,glass);patch(rear,14,7,glass);
+line(Array.from({length:15},(_,i)=>wind(i/14,0)),.012,black);
+for(let side of [-1,1]){let x=t=>side*t;
+let a=[x(.90),.84,-.95],b=[x(.82),.86,1.40],c=[x(.52),R-.05,.70],d=[x(.53),R-.05,-.05];
+panel(a,b,c,d,glass,[x(.012),.008,0]);line([a,d,c,b],.011,black);
+beam([x(.88),.85,.35],[x(.53),R-.05,.35],.026,black);
+panel([x(.90),.80,-1.02],[x(.90),.84,-.95],[x(.53),R-.05,-.05],[x(.52),R-.05,-.09],paint,[x(.008),.006,0]);
+m.tri([x(.82),.86,1.40],[x(.76),.86,1.50],[x(.50),R-.05,.70],paint);
+// small mirrors
+beam([x(.88),.90,-.85],[x(1.00),.93,-.84],.02,dark);
+let mirror=(u,v)=>{let t=u*TAU,r=Math.sin(v*Math.PI/2)**.7*(1-.1*v);return [x(1.01+.03*v)+Math.cos(t)*.09*r,.94+Math.sin(t)*.04*r,mix(-.90,-.72,v)]};
+patch(mirror,20,8,paint);
+function sp(z,y,off=.008){let [w,sh]=section(z),t=clamp((y-.22)/(sh-.22),0,1);return [x(w*(1+.006*Math.sin(t*Math.PI))+off),y,z]}
+for(let z of [-.95,.30])line([sp(z,.80),sp(z+.02,.60),sp(z+.05,.44),sp(z+.07,.36)],.006,'#0b0d10');
+// rear flank air intake
+patch((u,v)=>sp(mix(.85,1.35,u),mix(.42,.64,v),.016),8,4,black);
+// lower side skirt
+for(let k=0;k<10;k++){let za=mix(-.95,.95,k/10),zb=mix(-.95,.95,(k+1)/10);
+m.quad(sp(za,.22,.03),sp(zb,.22,.03),sp(zb,.34,.02),sp(za,.34,.02),black)}
+// arch edges
+for(let zc of [-1.35,1.35])for(let k=0;k<14;k++){let t=-Math.PI/2+k*Math.PI/14,q=-Math.PI/2+(k+1)*Math.PI/14;
+let ar=(an,r)=>{let zz=zc+Math.sin(an)*r,yy=.38+Math.cos(an)*r;return [x(section(zz)[0]*1.006+.012),yy,zz]};
+m.quad(ar(t,.42),ar(q,.42),ar(q,.455),ar(t,.455),black)}
+// Wing: two legs, high plane, end plates
+beam([x(.62),.80,1.98],[x(.62),1.20,2.02],.028,black);
+m.quad([x(.98),1.12,1.84],[x(.98),1.12,2.28],[x(.98),1.32,2.28],[x(.98),1.32,1.84],black);
+}
+patch((u,v)=>[(u*2-1)*.98,1.22+.03*v+.02*Math.sin(v*Math.PI),mix(1.84,2.28,v)],16,4,'#0c1013');
+patch((u,v)=>[(u*2-1)*.98,1.205+.03*v+.012*Math.sin(v*Math.PI),mix(1.84,2.28,v)],16,4,'#0c1013');
+// Front
+function frontPoint(x,y,offset=.018){offset*=.48;let lo=-2.30,hi=-1.70;
+function inside(z){let [w]=section(z),q=Math.abs(x)/w;return q<=1&&y<=upperY(z,q)}
+if(inside(lo))return [x,y,lo-offset];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [x,y,hi-offset]}
+function frontLine(points,r,col,depth=.05){line(points.map(([x,y])=>frontPoint(x,y,depth)),r,col)}
+patch((u,v)=>frontPoint((2*u-1)*.30,mix(.40,.50,v),.04),10,3,'#0d1317');
+patch((u,v)=>frontPoint((2*u-1)*.86,mix(.25,.42,v),.045),22,4,'#0d1317');
+for(let y of [.29,.33,.37])frontLine(Array.from({length:11},(_,i)=>[mix(-.8,.8,i/10),y]),.004,'#3a464d',.055);
+patch((u,v)=>frontPoint((2*u-1)*.92,mix(.20,.235,v),.11),24,2,black);
+for(let side of [-1,1]){let x=t=>side*t;
+let lamp=(u,v,d=.04)=>frontPoint(x(mix(.50,.96,u)),mix(mix(.50,.56,u),mix(.60,.66,u),v),d);
+patch(lamp,18,4,'#202a30');
+line(Array.from({length:17},(_,i)=>lamp(i/16,.5,.06)),.010,'#d7f6ff');
+line(Array.from({length:17},(_,i)=>lamp(i/16,0,.05)),.005,'#445159');
+line(Array.from({length:17},(_,i)=>lamp(i/16,1,.05)),.005,'#445159');
+patch((u,v)=>frontPoint(x(mix(.60,.84,u)),mix(.44,.50,v),.05),8,2,black);
+}
+// Rear
+function rearSurface(xx,yy,off=.02){off*=.52;let lo=2.30,hi=1.75;
+function inside(z){let [w,sh,top]=section(z),q=Math.abs(xx)/w;return q<=1&&yy<=top+.006-.05*q**4&&yy>=lower(z)}
+if(inside(lo))return [xx,yy,lo+off];for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(inside(mid))hi=mid;else lo=mid}return [xx,yy,hi+off]}
+patch((u,v)=>rearSurface((2*u-1)*.80,mix(.23,.44,v),.05),20,3,black);
+for(let side of [-1,1]){let x=t=>side*t;
+patch((u,v)=>rearSurface(x(mix(.35,.88,u)),mix(.55,.66,v),.045),14,3,'#10161a');
+line(Array.from({length:15},(_,i)=>rearSurface(x(mix(.38,.86,i/14)),.605,.06)),.011,'#ff3a1f');}
+// triple center exhaust
+for(let cx of [-.20,0,.20])beam([cx,.36,2.18],[cx,.36,2.36],.06,chrome),beam([cx,.36,2.30],[cx,.36,2.38],.045,black);
+// hood vents
+function hoodAt(x,z,off=.004){return [x,upperY(z,Math.abs(x)/section(z)[0])+off,z]}
+for(let sx of [-1,1]){patch((u,v)=>hoodAt(sx*mix(.40,.60,u),mix(-1.40,-1.15,v),.006),5,3,'#10161a');}
+return m.upload()
+}
+
+const jeskoCar={body:jeskoMesh(),wheel:audiA4.wheel,wx:.88,wz:1.35,wk:1.05};
+const CARSETS={a4:audiA4,egea:egeaCar,r34:r34Car,urus:urusCar,jesko:jeskoCar};
+function carSet(){return CARSETS[selectedCar]||null}
+const CARSPEC={
+ a4:{name:'AUDI A4',label:'Audi A4',base:170,max:200,accel:13.2,taper:.38,drag:.00155,roll:.60,hx:1.04,hz:2.39,flame:.30,dot:'#e8edef',stroke:'#213a43'},
+ egea:{name:'FIAT EGEA CROSS',label:'Fiat Egea Cross',colorText:'Gri',base:180,max:190,accel:12.6,taper:.40,drag:.00152,roll:.62,hx:.98,hz:2.2,flame:.12,dot:'#9aa3a8',stroke:'#213a43'},
+ r34:{name:'NISSAN SKYLINE R34',label:'Nissan Skyline R34',colorText:'Mavi',base:250,max:275,accel:16,taper:.55,drag:.00096,roll:.60,hx:.98,hz:2.33,flame:.12,dot:'#1d49be',stroke:'#0a1a44'},
+ urus:{name:'LAMBORGHINI URUS',label:'Lamborghini Urus',colorText:'Sarı',base:230,max:245,accel:15,taper:.50,drag:.0012,roll:.60,hx:1.10,hz:2.58,flame:.30,dot:'#f4c20d',stroke:'#3a2f00'},
+ jesko:{name:'KOENIGSEGG JESKO',label:'Koenigsegg Jesko',colorText:'Siyah',base:260,max:290,accel:19,taper:.60,drag:.00096,roll:.60,hx:1.10,hz:2.35,flame:.18,dot:'#2a2c33',stroke:'#e8edef'}
+};
+
 
 const keymap={w:'up',a:'left',d:'right',s:'down',Shift:'boost',ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down'};
 const RACER_COUNT=6,BOT_COUNT=RACER_COUNT-1,START_S=-34,START_LAT=1.8;
 let state='menu',s=START_S,lat=START_LAT,v=0,theta=0,steer=0,yaw=0,bots=[],elapsed=0,count=0,last=0,keys={},camS=START_S,camLat=START_LAT,camTheta=0,camEye=null,camTarget=null,stuckTime=0,noticeTime=0,recoverCooldown=0,menuDirty=true,currentPanel='panel';
 let nitro=1,nitroActive=false,nitroLocked=false,boostFx=0,wheelSpin=0;
-let selectedCar='a4';try{let savedCar=localStorage.getItem('harunaCar');if(savedCar==='a4'||savedCar==='sport')selectedCar=savedCar}catch{}
+let selectedCar='a4';try{let savedCar=localStorage.getItem('harunaCar');if(savedCar==='sport'||CARSPEC[savedCar])selectedCar=savedCar}catch{}
 const defaultShowroomYaw=2.49,defaultShowroomPitch=.19;
 let showroomYaw=defaultShowroomYaw,showroomPitch=defaultShowroomPitch,showroomDirty=true,showroomPointer=null;
-function playerMax(){return selectedCar==='a4'?200/3.6:MAX}
-function playerBaseMax(){return selectedCar==='a4'?170/3.6:MAX}
-function refreshCarMenu(){for(let id of ['a4','sport']){let active=selectedCar===id;$(id+'Choice').setAttribute('aria-pressed',String(active));$(id+'Chosen').textContent=active?'SEÇİLİ':''}
-let audi=selectedCar==='a4';$('menuCarName').textContent=audi?'AUDI A4 · 170 KM/SA':'YARIŞ ARACI · 150 KM/SA';
-$('showcaseName').textContent=audi?'Audi A4':'Yarış aracı';$('showcaseSpeed').textContent=audi?'Normal 170 · Turbo 200 km/sa':'En fazla 150 km/sa';showroomDirty=true}
-function selectCar(id){if(state!=='menu'||!['a4','sport'].includes(id))return;selectedCar=id;
+function playerMax(){let sp=CARSPEC[selectedCar];return sp?sp.max/3.6:MAX}
+function playerBaseMax(){let sp=CARSPEC[selectedCar];return sp?sp.base/3.6:MAX}
+for(let id of Object.keys(CARSPEC)){if($(id+'Choice'))continue;let b=document.createElement('button');b.className='carChoice';b.id=id+'Choice';b.setAttribute('aria-pressed','false');b.innerHTML='<strong>'+CARSPEC[id].label+'</strong><span>'+CARSPEC[id].colorText+' · '+CARSPEC[id].base+' / '+CARSPEC[id].max+' km/sa</span><span class="chosen" id="'+id+'Chosen"></span>';$('sportChoice').before(b)}
+function refreshCarMenu(){for(let id of [...Object.keys(CARSPEC),'sport']){let active=selectedCar===id;$(id+'Choice').setAttribute('aria-pressed',String(active));$(id+'Chosen').textContent=active?'SEÇİLİ':''}
+let sp=CARSPEC[selectedCar];$('menuCarName').textContent=sp?sp.name+' · '+sp.base+' KM/SA':'YARIŞ ARACI · 150 KM/SA';
+$('showcaseName').textContent=sp?sp.label:'Yarış aracı';$('showcaseSpeed').textContent=sp?'Normal '+sp.base+' · Turbo '+sp.max+' km/sa':'En fazla 150 km/sa';showroomDirty=true}
+function selectCar(id){if(state!=='menu'||!(id==='sport'||CARSPEC[id]))return;selectedCar=id;
 try{localStorage.setItem('harunaCar',id)}catch{}refreshCarMenu();menuDirty=true}
-refreshCarMenu();$('a4Choice').onclick=()=>selectCar('a4');$('sportChoice').onclick=()=>selectCar('sport');
+refreshCarMenu();for(let id of [...Object.keys(CARSPEC),'sport'])$(id+'Choice').onclick=()=>selectCar(id);
 const lanes=[-5.4,-1.8,1.8,5.4];
 function grid(){s=START_S;lat=START_LAT;v=0;theta=0;steer=0;yaw=0;camS=s;camLat=lat;camTheta=0;camEye=camTarget=null;stuckTime=noticeTime=recoverCooldown=0;nitro=1;nitroActive=nitroLocked=false;boostFx=wheelSpin=0;$('notice').style.display='none';elapsed=0;keys={};
 // Two staggered columns leave space around every car at the start.
@@ -1085,7 +1544,7 @@ if(nitro<1e-8){nitro=0;nitroLocked=true}}
 else nitro=Math.min(1,nitro+dt/10);
 nitroActive=use;boostFx+=(Number(use)-boostFx)*(1-Math.exp(-dt*8));return power}
 function extent(a){let c=Math.abs(Math.cos(a.angle||0)),t=Math.abs(Math.sin(a.angle||0));
-if(a.id===0&&selectedCar==='a4')return [1.04*c+2.39*t+.05,2.39*c+1.04*t+.08];return [1.10*c+2.1*t+.05,2.27*c+1.10*t+.08]}
+let sp=a.id===0&&CARSPEC[selectedCar];if(sp)return [sp.hx*c+sp.hz*t+.05,sp.hz*c+sp.hx*t+.08];return [1.10*c+2.1*t+.05,2.27*c+1.10*t+.08]}
 function separate(all,prev){
 for(let pass=0;pass<2;pass++)for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
 let a=all[i],b=all[j],ea=extent(a),eb=extent(b),wx=ea[0]+eb[0],lz=ea[1]+eb[1];
@@ -1111,9 +1570,9 @@ if(state==='count'){count-=dt;$('count').textContent=count>0?Math.ceil(count):'B
 elapsed+=dt;let player={id:0,s,lat,v,angle:theta},all=[player,...bots],prev=all.map(a=>({...a}));
 let nitroPower=updateNitro(dt);
 let f=frame(s),k=curv(s);
-let limit=playerMax(),baseLimit=playerBaseMax(),isAudi=selectedCar==='a4';
-let accel=(keys.up?(isAudi?13.2:10)*(1-clamp(v/baseLimit,0,1)*(isAudi ? .38 : .52)):0)-(keys.down?17:0)
--(isAudi ? .60 : .65)-v*v*(isAudi ? .00155 : .0018)-9.81*f.slope*.8;
+let limit=playerMax(),baseLimit=playerBaseMax(),cs0=CARSPEC[selectedCar],isAudi=!!cs0;
+let accel=(keys.up?(cs0?cs0.accel:10)*(1-clamp(v/baseLimit,0,1)*(cs0?cs0.taper:.52)):0)-(keys.down?17:0)
+-(cs0?cs0.roll:.65)-v*v*(cs0?cs0.drag:.0018)-9.81*f.slope*.8;
 if(Math.abs(lat)>6.35)accel-=3+v*.12;
 if($('assist').checked&&v>1){let safe=limit;
 for(let ahead of [0,8,18,32,50,75,105]){let k=Math.abs(curv(s+ahead)),turn=Math.sqrt(9.5/Math.max(.001,k));
@@ -1127,8 +1586,8 @@ if(isAudi&&!nitroPower)v=Math.min(v,Math.max(baseLimit,priorSpeed));
 wheelSpin=(wheelSpin+v*dt/.35)%TAU;
 let input=(keys.right?1:0)-(keys.left?1:0);steer+=(input-steer)*(1-Math.exp(-dt*(input?6:8)));
 // Only the driver's left and right inputs turn the wheels.
-let lim=Math.min(.65,Math.atan(2.7*18.5/(v*v+10))),wheel=steer*lim;
-let desired=v*Math.tan(wheel)/2.7;yaw+=(desired-yaw)*(1-Math.exp(-dt*9));
+let sc=Math.max(1,baseLimit/(170/3.6)),vs=v/sc;let lim=Math.min(.65,Math.atan(2.7*18.5/(vs*vs+10))),wheel=steer*lim;
+let desired=vs*Math.tan(wheel)/2.7;yaw+=(desired-yaw)*(1-Math.exp(-dt*9));
 let ds=v*Math.cos(theta)/clamp(1-k*lat,.65,1.4);theta+= (yaw-k*ds)*dt;theta=Math.atan2(Math.sin(theta),Math.cos(theta));
 lat+=v*Math.sin(theta)*dt;s+=ds*dt;
 if(Math.abs(lat)>7.5){lat=clamp(lat,-7.5,7.5);if(Math.sin(theta)*lat>0){v*=.68;theta=-Math.sign(lat)*Math.min(.32,Math.abs(theta)*.28);yaw*=.20}}
@@ -1159,8 +1618,8 @@ function carModel(f,lateral,angle=0){let forward=norm(add(add(mul(f.f,Math.cos(a
 let right=norm(cross(forward,[0,1,0])),up=norm(cross(right,forward)),p=at(f,lateral,.035);
 return new Float32Array([right[0],right[1],right[2],0,up[0],up[1],up[2],0,-forward[0],-forward[1],-forward[2],0,p[0],p[1],p[2],1])}
 function matMul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}
-function wheelMatrix(x,z,turn,spin){let c=Math.cos(turn),s=Math.sin(turn),a=Math.cos(spin),b=Math.sin(spin);
-let y=new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,x,.36,z,1]);
+function wheelMatrix(x,z,turn,spin,k=1){let c=Math.cos(turn),s=Math.sin(turn),a=Math.cos(spin),b=Math.sin(spin);
+let y=new Float32Array([c*k,0,-s*k,0,0,k,0,0,s*k,0,c*k,0,x,.01+.35*k,z,1]);
 let r=new Float32Array([1,0,0,0,0,a,b,0,0,-b,a,0,0,0,0,1]);return matMul(y,r)}
 function camera(eye,target,aspect){let f=norm(sub(target,eye)),r=norm(cross(f,[0,1,0])),u=cross(r,f);
 let view=new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1]);
@@ -1201,8 +1660,8 @@ let cam=camera(eye,[0,.72,0],rw/rh);
 for(let c=0;c<4;c++){cam.vp[c*4]*=1.82;cam.vp[c*4+1]*=1.82}
 gl.useProgram(scene);sceneTextures(null);gl.uniformMatrix4fv(loc.vp,false,cam.vp);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.aerialReady,0);
 gl.uniform1f(loc.studio,1);
-function studioCar(model){if(selectedCar==='a4'){drawMesh(audiA4.body,model,7);
-for(let x of [-.88,.88])for(let z of [-1.42,1.42])drawMesh(audiA4.wheel,matMul(model,wheelMatrix(x,z,0,0)),7)}
+function studioCar(model){let cs=carSet();if(cs){drawMesh(cs.body,model,7);
+for(let x of [-cs.wx,cs.wx])for(let z of [-cs.wz,cs.wz])drawMesh(cs.wheel,matMul(model,wheelMatrix(x,z,0,0,cs.wk)),7)}
 else drawMesh(cars[0],model,4)}
 let mirror=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,-.11,0,1]);
 gl.uniform1f(loc.reflection,1);studioCar(mirror);gl.uniform1f(loc.reflection,0);
@@ -1271,10 +1730,10 @@ for(let b of bots)drawMesh(carShadow,carModel(frame(b.s),b.lat,b.angle),5);
 drawMesh(carShadow,carModel(frame(s),lat,theta),5);gl.depthMask(true);gl.disable(gl.BLEND);
 for(let b of bots)drawMesh(cars[b.id],carModel(frame(b.s),b.lat,b.angle),4);
 let playerModel=carModel(frame(s),lat,theta);
-if(selectedCar==='a4'){drawMesh(audiA4.body,playerModel,7);
-for(let x of [-.88,.88])for(let z of [-1.42,1.42]){let turn=z<0?-steer*Math.min(.52,Math.atan(2.7*18.5/(v*v+10))):0;
-drawMesh(audiA4.wheel,matMul(playerModel,wheelMatrix(x,z,turn,-wheelSpin)),7)}}else drawMesh(cars[0],playerModel,4);
-if(state==='play'&&nitroActive){let flameModel=playerModel.slice();if(selectedCar==='a4')for(let i=0;i<3;i++)flameModel[12+i]+=flameModel[8+i]*.30;
+let cs=carSet();if(cs){drawMesh(cs.body,playerModel,7);
+for(let x of [-cs.wx,cs.wx])for(let z of [-cs.wz,cs.wz]){let turn=z<0?-steer*Math.min(.52,Math.atan(2.7*18.5/(v*v+10))):0;
+drawMesh(cs.wheel,matMul(playerModel,wheelMatrix(x,z,turn,-wheelSpin,cs.wk)),7)}}else drawMesh(cars[0],playerModel,4);
+if(state==='play'&&nitroActive){let flameModel=playerModel.slice(),csf=CARSPEC[selectedCar];if(csf)for(let i=0;i<3;i++)flameModel[12+i]+=flameModel[8+i]*csf.flame;
 drawMesh(boostFlame,flameModel,6)}
 if(post)presentScene(post);
 }
@@ -1293,7 +1752,7 @@ const mapBase=mapTerrain();
 function drawMap(){mg.clearRect(0,0,320,300);mg.drawImage(mapBase,0,0);let [ex,ey]=mapXY(raw[N]);
 mg.fillStyle='#fff';mg.fillRect(ex-4,ey-4,8,8);
 for(let b of bots){let [x,y]=mapXY(point(b.s));mg.fillStyle=palette[b.id];mg.beginPath();mg.arc(x,y,4,0,TAU);mg.fill()}
-let [x,y]=mapXY(point(s));mg.fillStyle=selectedCar==='a4'?'#e8edef':palette[0];mg.strokeStyle=selectedCar==='a4'?'#213a43':'#fff';mg.lineWidth=2;mg.beginPath();mg.arc(x,y,6,0,TAU);mg.fill();mg.stroke()}
+let [x,y]=mapXY(point(s));mg.fillStyle=CARSPEC[selectedCar]?CARSPEC[selectedCar].dot:palette[0];mg.strokeStyle=CARSPEC[selectedCar]?CARSPEC[selectedCar].stroke:'#fff';mg.lineWidth=2;mg.beginPath();mg.arc(x,y,6,0,TAU);mg.fill();mg.stroke()}
 function loop(t){let dt=last?Math.min(.12,Math.max(.001,(t-last)/1000)):.016;last=t;
 if(state==='play'||state==='count'){let rem=dt;while(rem>0&&(state==='play'||state==='count')){let step=Math.min(.02,rem);update(step);rem-=step}}
 if(state==='menu'&&currentPanel==='carsPanel'){
